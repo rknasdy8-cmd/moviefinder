@@ -38,8 +38,6 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         Log.d(TAG, "Recherche : " + query);
-        String s = null; s.length();
-        binding.tvMessage.setText(getString(R.string.msg_searching, query));
         binding.tvMessage.setText(getString(R.string.msg_searching, query));
     }
 }
