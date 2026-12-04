@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -43,8 +44,6 @@ public class MainActivity extends AppCompatActivity {
         adapter = new MovieAdapter(movie -> {
             Intent intent = new Intent(this, DetailActivity.class);
             intent.putExtra(DetailActivity.EXTRA_IMDB_ID, movie.getImdbId());
-            intent.putExtra(DetailActivity.EXTRA_TITLE, movie.getTitle());
-            intent.putExtra(DetailActivity.EXTRA_YEAR, movie.getYear());
             startActivity(intent);
         });
 
@@ -53,18 +52,21 @@ public class MainActivity extends AppCompatActivity {
         binding.rvMovies.setAdapter(adapter);
 
         viewModel = new ViewModelProvider(this).get(MoviesViewModel.class);
-        viewModel.getMovies().observe(this, list -> {
-            adapter.setMovies(list);
-            binding.tvMessage.setText(list.isEmpty()
-                    ? getString(R.string.msg_no_result)
-                    : getString(R.string.msg_welcome));
-        });
+        viewModel.getMovies().observe(this, adapter::setMovies);
+        viewModel.getLoading().observe(this, isLoading ->
+                binding.progress.setVisibility(Boolean.TRUE.equals(isLoading) ? View.VISIBLE : View.GONE));
+        viewModel.getError().observe(this, msg ->
+                binding.tvMessage.setText(msg != null ? msg : getString(R.string.msg_welcome)));
 
         binding.btnSearch.setOnClickListener(v -> onSearchClicked());
     }
 
     private void onSearchClicked() {
         String query = binding.etQuery.getText().toString().trim();
+        if (query.isEmpty()) {
+            binding.etQuery.setError(getString(R.string.msg_empty));
+            return;
+        }
         Log.d(TAG, "Recherche : " + query);
         viewModel.search(query);
     }
